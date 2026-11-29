@@ -29,6 +29,9 @@ internal static class Program
             var processService = new ProcessService();
             using var injection = new RemoteAttachmentService();
             var log = new PacketLogService();
+            using var fileLog = new PacketFileLog(log,
+                System.IO.Path.Combine(AppContext.BaseDirectory, $"packets-log-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.txt"));
+            DiagnosticLog.Info($"Packet file log: {fileLog.Path}");
             var validation = new PacketValidationService();
             using var mainForm = new MainForm(settingsService, processService, injection, log, validation);
             DiagnosticLog.Info("MainForm constructed, Application.Run()");
