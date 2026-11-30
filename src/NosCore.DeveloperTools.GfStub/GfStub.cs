@@ -57,8 +57,12 @@ internal static unsafe class GfStub
             if (pTicketSize != IntPtr.Zero) Marshal.WriteInt32(pTicketSize, 0);
             return 0;
         }
-        var len = Math.Min(_authCodeBytes.Length, bufferSize);
+        // The client reads the ticket as a C string, ignoring the size: without the NUL it carries on into whatever
+        // the buffer held before and the server sees a code with junk after it.
+        var len = Math.Min(_authCodeBytes.Length, bufferSize - 1);
+        if (len < 0) return 0;
         Marshal.Copy(_authCodeBytes, 0, buffer, len);
+        Marshal.WriteByte(buffer, len, 0);
         if (pTicketSize != IntPtr.Zero) Marshal.WriteInt32(pTicketSize, len);
         return 1;
     }
