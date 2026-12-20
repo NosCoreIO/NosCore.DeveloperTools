@@ -17,6 +17,9 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
+      - name: Test
+        run: dotnet test test/NosCore.ClientTools.Tests/NosCore.ClientTools.Tests.csproj -c Release
+
       - name: Publish single-file exe
         run: >
           dotnet publish src/NosCore.DeveloperTools/NosCore.DeveloperTools.csproj
