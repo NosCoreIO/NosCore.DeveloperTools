@@ -41,6 +41,7 @@ public static class ClientPatcher
 
         var sb = new StringBuilder();
         var replacement = Encoding.ASCII.GetBytes(newAddress);
+        var patched = 0;
 
         foreach (var (payloadOffset, declaredLength, currentValue) in candidates)
         {
@@ -61,9 +62,15 @@ public static class ClientPatcher
             WriteInt32LittleEndian(bytes, payloadOffset - 4, replacement.Length);
 
             sb.AppendLine($"IP: patched 0x{payloadOffset:X} ('{currentValue}' -> '{newAddress}').");
+            patched++;
         }
 
-        return new PatchResult(true, sb.ToString());
+        if (patched == 0)
+        {
+            sb.AppendLine($"No address slot is long enough for '{newAddress}', so the exe would still point at the old server.");
+        }
+
+        return new PatchResult(patched > 0, sb.ToString());
     }
 
     private static List<(int PayloadOffset, int DeclaredLength, string CurrentValue)> FindIpShapedAnsiStrings(byte[] bytes)
