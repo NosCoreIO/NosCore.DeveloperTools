@@ -23,18 +23,22 @@ public sealed class NosCoreAuthClient : IDisposable
     private readonly Action<string>? _log;
 
     /// <param name="baseAddress">Address of the NosCore web API.</param>
-    /// <param name="log">Receives a line per step.</param>
+    /// <param name="log">Receives a line per step, without the password or the codes.</param>
     /// <param name="acceptAnyCertificate">
     /// Accepts an untrusted certificate from another computer too. This computer's is always accepted, since the web
     /// API ships with a self-signed one; elsewhere it would let anyone on the way read the password.
     /// </param>
     public NosCoreAuthClient(string baseAddress, Action<string>? log = null, bool acceptAnyCertificate = false)
-    {
-        var handler = new HttpClientHandler
+        : this(baseAddress, log, new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
                 AcceptsCertificate(request.RequestUri, errors, acceptAnyCertificate),
-        };
+        })
+    {
+    }
+
+    internal NosCoreAuthClient(string baseAddress, Action<string>? log, HttpMessageHandler handler)
+    {
         _http = new HttpClient(handler) { BaseAddress = new Uri(baseAddress.TrimEnd('/') + "/") };
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         _log = log;
@@ -62,7 +66,6 @@ public sealed class NosCoreAuthClient : IDisposable
     {
         var reqJson = System.Text.Json.JsonSerializer.Serialize(body, JsonOptions);
         _log?.Invoke($"POST {path}");
-        _log?.Invoke($"  req: {reqJson}");
 
         using var msg = new HttpRequestMessage(HttpMethod.Post, path)
         {
@@ -75,7 +78,7 @@ public sealed class NosCoreAuthClient : IDisposable
 
         using var resp = await _http.SendAsync(msg, ct);
         var respBody = await resp.Content.ReadAsStringAsync(ct);
-        _log?.Invoke($"  resp: {(int)resp.StatusCode} {respBody}");
+        _log?.Invoke($"  resp: {(int)resp.StatusCode}");
 
         if (!resp.IsSuccessStatusCode)
         {
