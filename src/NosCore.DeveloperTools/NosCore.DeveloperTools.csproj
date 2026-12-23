@@ -30,7 +30,7 @@
 
   <ItemGroup>
     <PackageReference Include="NosCore.Packets" />
-    <PackageReference Include="NosCore.ParserInputGenerator" />
+    <PackageReference Include="NosCore.Archive" />
     <PackageReference Include="NosCore.Shared" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>

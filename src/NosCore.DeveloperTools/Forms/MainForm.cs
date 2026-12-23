@@ -727,7 +727,7 @@ public sealed class MainForm : Form
                     return;
                 }
 
-                using var client = new NosCoreAuthClient(serverBox.Text.Trim(), LogHttp);
+                using var client = new NosCoreAuthClient(serverBox.Text.Trim(), LogHttp, acceptAnyCertificate: true);
                 var mfa = string.IsNullOrWhiteSpace(mfaBox.Text) ? null : mfaBox.Text.Trim();
                 var region = regions[gfLangCombo.SelectedIndex];
                 authResult = await client.AuthenticateAsync(
