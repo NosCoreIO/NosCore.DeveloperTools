@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Security;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -21,17 +22,26 @@ public sealed class NosCoreAuthClient : IDisposable
     private readonly HttpClient _http;
     private readonly Action<string>? _log;
 
-    public NosCoreAuthClient(string baseAddress, Action<string>? log = null)
+    /// <param name="baseAddress">Address of the NosCore web API.</param>
+    /// <param name="log">Receives a line per step.</param>
+    /// <param name="acceptAnyCertificate">
+    /// Accepts an untrusted certificate from another computer too. This computer's is always accepted, since the web
+    /// API ships with a self-signed one; elsewhere it would let anyone on the way read the password.
+    /// </param>
+    public NosCoreAuthClient(string baseAddress, Action<string>? log = null, bool acceptAnyCertificate = false)
     {
         var handler = new HttpClientHandler
         {
-            // NosCore WebApi ships with a self-signed dev cert on localhost:7001.
-            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator,
+            ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
+                AcceptsCertificate(request.RequestUri, errors, acceptAnyCertificate),
         };
         _http = new HttpClient(handler) { BaseAddress = new Uri(baseAddress.TrimEnd('/') + "/") };
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         _log = log;
     }
+
+    internal static bool AcceptsCertificate(Uri? address, SslPolicyErrors errors, bool acceptAnyCertificate) =>
+        errors == SslPolicyErrors.None || acceptAnyCertificate || address?.IsLoopback == true;
 
     public void Dispose() => _http.Dispose();
 

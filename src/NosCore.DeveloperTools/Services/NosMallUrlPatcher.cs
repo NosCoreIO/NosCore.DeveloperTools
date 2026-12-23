@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using NosCore.ParserInputGenerator.Extractor;
+using NosCore.Archive;
 
 namespace NosCore.DeveloperTools.Services;
 

@@ -1,0 +1,57 @@
+name: ClientTools
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of NosCore.ClientTools to publish from the selected branch, as X.Y.Z'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # The package embeds a NativeAOT x86 stub, which only builds on Windows.
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Check version
+        shell: bash
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+            echo "::error::version must be X.Y.Z, got '$VERSION'"
+            exit 1
+          fi
+
+      - name: Test
+        run: dotnet test test/NosCore.ClientTools.Tests/NosCore.ClientTools.Tests.csproj -c Release
+
+      - name: Pack
+        shell: bash
+        run: dotnet pack src/NosCore.ClientTools/NosCore.ClientTools.csproj -c Release -o nupkgs -p:PackageVersion="$VERSION"
+
+      - name: NuGet login
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: 0Lucifer0
+
+      - name: Push to NuGet
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "nupkgs/NosCore.ClientTools.$VERSION.nupkg" -s https://api.nuget.org/v3/index.json -k "$NUGET_API_KEY" --skip-duplicate

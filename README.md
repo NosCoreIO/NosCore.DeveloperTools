@@ -75,6 +75,13 @@ dotnet publish src/NosCore.DeveloperTools -c Release -r win-x86 --self-contained
 
 Output: `./publish/NosCore.DeveloperTools.exe`.
 
+## NosCore.ClientTools
+
+[`src/NosCore.ClientTools`](src/NosCore.ClientTools) is the part another program needs to start a client against a
+NosCore server: the sign-in, the client patches and the Gameforge wrapper stub.
+[NosCore.Launcher](https://github.com/NosCoreIO/NosCore.Launcher) uses it. It is released as a NuGet package by running
+the [ClientTools workflow](.github/workflows/clienttools.yml) with a version.
+
 ## Contributing
 
 Questions, ideas and pull requests are welcome; most of the discussion happens on [Discord](https://discord.gg/Eu3ETSw).
