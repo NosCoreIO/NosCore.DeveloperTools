@@ -8,7 +8,7 @@ public class NosCoreAuthClientTests
 {
     [TestMethod]
     [DataRow("https://127.0.0.1:7001/", SslPolicyErrors.RemoteCertificateChainErrors, false, true)]
-    [DataRow("https://localhost:7001/", SslPolicyErrors.RemoteCertificateNameMismatch, false, true)]
+    [DataRow("http://localhost:8080/", SslPolicyErrors.RemoteCertificateNameMismatch, false, true)]
     [DataRow("https://play.example/", SslPolicyErrors.None, false, true)]
     [DataRow("https://play.example/", SslPolicyErrors.RemoteCertificateChainErrors, false, false)]
     [DataRow("https://play.example/", SslPolicyErrors.RemoteCertificateChainErrors, true, true)]

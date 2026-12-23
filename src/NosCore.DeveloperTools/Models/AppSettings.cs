@@ -21,12 +21,12 @@ public sealed class NosMallSettings
 {
     public string SourceDir { get; set; } = string.Empty;
 
-    public string NewUrl { get; set; } = "https://localhost:7001/Mall";
+    public string NewUrl { get; set; } = "http://localhost:8080/Mall";
 }
 
 public sealed class AuthSettings
 {
-    public string ServerUrl { get; set; } = "https://localhost:7001";
+    public string ServerUrl { get; set; } = "http://localhost:8080";
 
     public string Username { get; set; } = string.Empty;
 
