@@ -75,7 +75,8 @@ public sealed class PipeClientSession : IAsyncDisposable
 
 internal static class PipeClient
 {
-    public static async Task RunAsync(
+    /// <summary>Reads lines until the pipe closes. Returns false when the hook never answered.</summary>
+    public static async Task<bool> RunAsync(
         int processId,
         Action<PipeClientSession> onConnected,
         Action<string> onLine,
@@ -84,8 +85,7 @@ internal static class PipeClient
         var session = await PipeClientSession.ConnectAsync(processId, cancellationToken);
         if (session is null)
         {
-            onLine("STATUS pipe connect timed out — hook didn't come up?");
-            return;
+            return false;
         }
 
         await using (session)
@@ -99,5 +99,7 @@ internal static class PipeClient
                 onLine(line);
             }
         }
+
+        return true;
     }
 }

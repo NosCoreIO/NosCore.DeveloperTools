@@ -33,6 +33,7 @@ public sealed class MainForm : Form
     private readonly ConcurrentQueue<LoggedPacket> _pendingPackets = new();
     private readonly ConcurrentQueue<PacketValidationIssue> _pendingIssues = new();
     private readonly System.Windows.Forms.Timer _flushTimer = new() { Interval = 50 };
+    private const string AppTitle = "NosCore.DeveloperTools";
     private const int LogCap = 5000;
     private const int IssuesCap = 5000;
     private readonly CheckBox _captureSendBox = new() { Text = "Capture Send", AutoSize = true };
@@ -57,7 +58,7 @@ public sealed class MainForm : Form
         _validation = validation;
         _settings = _settingsService.Load();
 
-        Text = "NosCore.DeveloperTools";
+        Text = AppTitle;
         MinimumSize = new Size(520, 360);
         StartPosition = FormStartPosition.Manual;
         TryLoadEmbeddedIcon();
@@ -91,9 +92,10 @@ public sealed class MainForm : Form
         Size = new Size(
             Math.Max(MinimumSize.Width, _settings.MainWindow.Width),
             Math.Max(MinimumSize.Height, _settings.MainWindow.Height));
-        if (_settings.MainWindow.X >= 0 && _settings.MainWindow.Y >= 0)
+        var titleBar = new Rectangle(_settings.MainWindow.X, _settings.MainWindow.Y, Width, SystemInformation.CaptionHeight);
+        if (titleBar.Location != new Point(-1, -1) && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(titleBar)))
         {
-            Location = new Point(_settings.MainWindow.X, _settings.MainWindow.Y);
+            Location = titleBar.Location;
         }
         else
         {
@@ -848,7 +850,14 @@ public sealed class MainForm : Form
             }
             _log.Add(args.Packet);
         };
-        _injection.StatusChanged += (_, msg) => BeginInvoke(() => _statusLabel.Text = msg);
+        _injection.StatusChanged += (_, msg) => BeginInvoke(() =>
+        {
+            _statusLabel.Text = msg;
+            if (!_injection.IsAttached)
+            {
+                Text = AppTitle;
+            }
+        });
 
         _flushTimer.Tick += (_, _) => FlushPendingPackets();
         _flushTimer.Start();
@@ -856,10 +865,11 @@ public sealed class MainForm : Form
         FormClosing += (_, _) =>
         {
             _flushTimer.Stop();
-            _settings.MainWindow.Width = Size.Width;
-            _settings.MainWindow.Height = Size.Height;
-            _settings.MainWindow.X = Location.X;
-            _settings.MainWindow.Y = Location.Y;
+            var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            _settings.MainWindow.Width = bounds.Width;
+            _settings.MainWindow.Height = bounds.Height;
+            _settings.MainWindow.X = bounds.X;
+            _settings.MainWindow.Y = bounds.Y;
             Persist();
         };
     }
@@ -1076,7 +1086,7 @@ public sealed class MainForm : Form
         try
         {
             await _injection.AttachAsync(dialog.SelectedProcess.Id);
-            Text = $"NosCore.DeveloperTools — {dialog.SelectedProcess.Name} (pid {dialog.SelectedProcess.Id})";
+            Text = $"{AppTitle} — {dialog.SelectedProcess.Name} (pid {dialog.SelectedProcess.Id})";
         }
         catch (Exception ex)
         {

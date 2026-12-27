@@ -33,6 +33,9 @@ internal static class HeapScanner
     private const long MaxRegionBytes = 256L * 1024 * 1024;
     private const int ChunkBytes = 64 * 1024;
 
+    // Chunks share this much, so a URL lying across two of them is read whole.
+    private const int OverlapBytes = 4 * 1024;
+
     // Require a digit immediately after the first query-value separator so
     // unfilled templates (`?sid=%s`, `/Mall?sid=%s`, `/nosmall.php?server_index=%s`)
     // are skipped — we only want the fully-formatted URL.
@@ -113,8 +116,10 @@ internal static class HeapScanner
             }
             var text = Encoding.ASCII.GetString(buffer, 0, read);
             var m = UrlRegex.Match(text);
-            if (m.Success) return m.Value;
-            offset += read;
+            var isLast = offset + read >= size;
+            // A match touching the end of the chunk may go on in the next one: read again from where it starts.
+            if (m.Success && (isLast || m.Index == 0 || m.Index + m.Length < read)) return m.Value;
+            offset += m.Success ? m.Index : isLast || read <= OverlapBytes ? read : read - OverlapBytes;
         }
         return null;
     }

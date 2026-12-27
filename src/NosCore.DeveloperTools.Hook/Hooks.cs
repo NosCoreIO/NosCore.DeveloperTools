@@ -122,6 +122,8 @@ internal static unsafe class Hooks
         }
     }
 
+    public static void ForgetPublishedNosMallUrl() => _lastPublishedNosMallUrl = null;
+
     private static void PublishNosMallUrlIfNew()
     {
         var url = HeapScanner.FindNosMallUrl();
