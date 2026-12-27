@@ -34,6 +34,7 @@ public sealed class MainForm : Form
     private readonly ConcurrentQueue<PacketValidationIssue> _pendingIssues = new();
     private readonly System.Windows.Forms.Timer _flushTimer = new() { Interval = 50 };
     private const string AppTitle = "NosCore.DeveloperTools";
+    private const int MinimumVisibleWidth = 200;
     private const int LogCap = 5000;
     private const int IssuesCap = 5000;
     private readonly CheckBox _captureSendBox = new() { Text = "Capture Send", AutoSize = true };
@@ -93,7 +94,7 @@ public sealed class MainForm : Form
             Math.Max(MinimumSize.Width, _settings.MainWindow.Width),
             Math.Max(MinimumSize.Height, _settings.MainWindow.Height));
         var titleBar = new Rectangle(_settings.MainWindow.X, _settings.MainWindow.Y, Width, SystemInformation.CaptionHeight);
-        if (titleBar.Location != new Point(-1, -1) && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(titleBar)))
+        if (titleBar.Location != new Point(-1, -1) && Screen.AllScreens.Any(s => Rectangle.Intersect(s.WorkingArea, titleBar).Width >= MinimumVisibleWidth))
         {
             Location = titleBar.Location;
         }

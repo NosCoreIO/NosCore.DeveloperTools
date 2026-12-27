@@ -88,7 +88,8 @@ internal static unsafe class Hooks
         Capture(PacketDirection.Send, PacketConnection.World, edx);
     }
 
-    private static volatile string? _lastPublishedNosMallUrl;
+    private static readonly Lock NosMallUrlLock = new();
+    private static string? _lastPublishedNosMallUrl;
     private static int _nosMallPollerStarted;
 
     /// <summary>
@@ -122,15 +123,21 @@ internal static unsafe class Hooks
         }
     }
 
-    public static void ForgetPublishedNosMallUrl() => _lastPublishedNosMallUrl = null;
+    public static void ForgetPublishedNosMallUrl()
+    {
+        lock (NosMallUrlLock) _lastPublishedNosMallUrl = null;
+    }
 
     private static void PublishNosMallUrlIfNew()
     {
         var url = HeapScanner.FindNosMallUrl();
         if (string.IsNullOrEmpty(url)) return;
-        if (url == _lastPublishedNosMallUrl) return;
-        _lastPublishedNosMallUrl = url;
-        Queue.Enqueue(new CapturedPacket(PacketDirection.Status, PacketConnection.World, "NOSMALLURL " + url));
+        lock (NosMallUrlLock)
+        {
+            if (url == _lastPublishedNosMallUrl) return;
+            _lastPublishedNosMallUrl = url;
+            Queue.Enqueue(new CapturedPacket(PacketDirection.Status, PacketConnection.World, "NOSMALLURL " + url));
+        }
     }
 
     /// <summary>

@@ -21,4 +21,12 @@ public class NosMallUrlPatcherTests
         Assert.IsNotNull(result.Output, result.Log);
         CollectionAssert.AreEqual(Content("http://localhost:5000/Mall"), NosArchive.Read(result.Output)[0].Content);
     }
+
+    [TestMethod]
+    public void AUrlTheFileCannotHoldIsRefused()
+    {
+        var archive = NosArchive.Write([new NosArchive.Entry(0, "conststring.dat", 0, "\r2553\vhttps://old.example/Mall\r"u8.ToArray())]);
+
+        Assert.IsFalse(NosMallUrlPatcher.Patch(archive, "http://\u0100.example/Mall").Success);
+    }
 }

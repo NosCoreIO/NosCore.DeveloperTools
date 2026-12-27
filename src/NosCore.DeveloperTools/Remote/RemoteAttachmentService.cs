@@ -76,7 +76,8 @@ public sealed class RemoteAttachmentService : IInjectionService
 
         _pipeCts = new CancellationTokenSource();
         var token = _pipeCts.Token;
-        _pipeTask = Task.Run(() => ReadPipeAsync(processId, token), token);
+        var process = _process;
+        _pipeTask = Task.Run(() => ReadPipeAsync(process, token), token);
         DiagnosticLog.Info($"PipeClient started for pid {processId}");
     }
 
@@ -105,14 +106,16 @@ public sealed class RemoteAttachmentService : IInjectionService
         DetachInternalAsync().GetAwaiter().GetResult();
     }
 
-    private async Task ReadPipeAsync(int processId, CancellationToken cancellationToken)
+    private async Task ReadPipeAsync(RemoteProcess process, CancellationToken cancellationToken)
     {
+        var processId = process.ProcessId;
         var connected = await PipeClient.RunAsync(processId, session => _session = session, OnPipeLine, cancellationToken);
-        if (cancellationToken.IsCancellationRequested) return;
+        // Another process may have been attached since, and that one stays.
+        if (cancellationToken.IsCancellationRequested
+            || Interlocked.CompareExchange(ref _process, null, process) != process) return;
 
         _session = null;
-        _process?.Dispose();
-        _process = null;
+        process.Dispose();
         RaiseStatus(connected
             ? $"Detached: pid {processId} closed the connection."
             : "Detached: the hook did not answer in time.");

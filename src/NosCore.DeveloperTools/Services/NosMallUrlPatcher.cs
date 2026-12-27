@@ -37,6 +37,11 @@ public static class NosMallUrlPatcher
         var qIdx = newBaseUrl.IndexOf('?');
         if (qIdx >= 0) newBaseUrl = newBaseUrl[..qIdx];
 
+        if (!Ascii.IsValid(newBaseUrl))
+        {
+            return new PatchResult(false, "The URL may only hold ASCII characters.", null);
+        }
+
         List<NosArchive.Entry> entries;
         try
         {
