@@ -9,6 +9,11 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="MSTest.TestAdapter" />
     <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="NosCore.Archive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\NosCore.DeveloperTools\Services\NosMallUrlPatcher.cs" Link="NosMallUrlPatcher.cs" />
   </ItemGroup>
 
   <ItemGroup>

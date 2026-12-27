@@ -37,6 +37,11 @@ public static class NosMallUrlPatcher
         var qIdx = newBaseUrl.IndexOf('?');
         if (qIdx >= 0) newBaseUrl = newBaseUrl[..qIdx];
 
+        if (!Ascii.IsValid(newBaseUrl))
+        {
+            return new PatchResult(false, "The URL may only hold ASCII characters.", null);
+        }
+
         List<NosArchive.Entry> entries;
         try
         {
@@ -59,7 +64,8 @@ public static class NosMallUrlPatcher
                 continue;
             }
 
-            var text = Encoding.UTF8.GetString(entry.Content);
+            // Latin-1 keeps every byte, whichever code page the language file is in.
+            var text = Encoding.Latin1.GetString(entry.Content);
             var replacements = 0;
             var patched = NosmallUrlRegex.Replace(text, m =>
             {
@@ -77,7 +83,7 @@ public static class NosMallUrlPatcher
             }
             sb.AppendLine($"  {entry.Name}: replaced {replacements} URL(s) (base only, query preserved).");
             totalReplacements += replacements;
-            rewritten.Add(entry with { Content = Encoding.UTF8.GetBytes(patched) });
+            rewritten.Add(entry with { Content = Encoding.Latin1.GetBytes(patched) });
         }
 
         if (totalReplacements == 0)

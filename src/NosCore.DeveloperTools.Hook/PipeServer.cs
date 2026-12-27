@@ -49,6 +49,7 @@ internal static class PipeServer
                 if (_shutdown) return;
 
                 WriteLine(pipe, $"STATUS connected pid={Environment.ProcessId}");
+                Hooks.ForgetPublishedNosMallUrl();
 
                 // Fire off a reader thread so inbound commands don't starve behind
                 // our outbound writer.
