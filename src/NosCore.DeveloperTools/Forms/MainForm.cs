@@ -88,13 +88,16 @@ public sealed class MainForm : Form
         }
     }
 
+    private static bool CanBeGrabbed(Rectangle visibleTitleBar) =>
+        visibleTitleBar.Width >= MinimumVisibleWidth && visibleTitleBar.Height >= SystemInformation.CaptionHeight / 2;
+
     private void ApplyWindowStateFromSettings()
     {
         Size = new Size(
             Math.Max(MinimumSize.Width, _settings.MainWindow.Width),
             Math.Max(MinimumSize.Height, _settings.MainWindow.Height));
         var titleBar = new Rectangle(_settings.MainWindow.X, _settings.MainWindow.Y, Width, SystemInformation.CaptionHeight);
-        if (titleBar.Location != new Point(-1, -1) && Screen.AllScreens.Any(s => Rectangle.Intersect(s.WorkingArea, titleBar).Width >= MinimumVisibleWidth))
+        if (titleBar.Location != new Point(-1, -1) && Screen.AllScreens.Any(s => CanBeGrabbed(Rectangle.Intersect(s.WorkingArea, titleBar))))
         {
             Location = titleBar.Location;
         }
